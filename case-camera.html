@@ -37,7 +37,7 @@
       <div><dt>up to 14 of 16</dt><dd>sightings of a person are noticed</dd></div>
     </dl>
       <figure class="shot">
-        <img src="img/camera-model.png" width="2000" height="1316" alt="The perception pipeline in the main window of MIMOS-Tools" />
+        <img src="img/camera-model.png" width="2000" height="1177" alt="The perception pipeline in the main window of MIMOS-Tools" />
         <figcaption>The final pipeline with two detectors in MIMOS-Tools</figcaption>
       </figure>
   </div>
@@ -124,9 +124,24 @@
   </div>
 </section>
 
+<section class="part">
+  <div class="wrap">
+    <h2>Try the pipeline yourself</h2>
+    <div class="run">
+      <p class="prose">The example project <strong>Camera_pipeline</strong> is part of <a href="download.html#examples">projects.zip</a>. It contains the design with two detectors. The detections of the network are stored in the project, so it only needs <a href="download.html#compiler">g++</a>.</p>
+      <ol class="steps">
+        <li>Select File → Open and choose <code>Camera_pipeline/project.ini</code>.</li>
+        <li>Click the simulation button in the toolbar and double-click <code>Speed</code> to see the speed commands.</li>
+        <li>Open <code>variants/Camera_pipeline_fifo/project.ini</code> and click <code>T</code>. The static analysis reports the overflow.</li>
+      </ol>
+      <p class="note">The design with a register is also in the folder <code>variants</code>.</p>
+    </div>
+  </div>
+</section>
+
 <section class="part" id="try">
   <div class="wrap">
-    <h2>Try object detection yourself</h2>
+    <h2>Run the neural network yourself</h2>
     <div class="run">
       <p class="prose">The example project <strong>Object-Detection</strong> is part of <a href="download.html#examples">projects.zip</a>. It runs the neural network inside the simulation. It needs Ubuntu, <a href="download.html#compiler">g++</a>, and the library Darknet.</p>
       <ol class="steps">
@@ -144,11 +159,11 @@ make</code></pre></li>
     </div>
     <div class="shots two">
       <figure class="shot">
-        <img src="img/objects-model.png" width="1154" height="539" alt="Network of the example project Object-Detection" loading="lazy" />
+        <img src="img/objects-model.png" width="1200" height="393" alt="Network of the example project Object-Detection" loading="lazy" />
         <figcaption>The network of Object-Detection</figcaption>
       </figure>
       <figure class="shot">
-        <img src="img/objects-window.jpg" width="1000" height="415" alt="Display window with boxes around cars, a pedestrian, and a bicycle" loading="lazy" />
+        <img src="img/objects-window.jpg" width="1500" height="603" alt="Display window with boxes around four cars, a pedestrian, and a van" loading="lazy" />
         <figcaption>The display node shows the detected objects</figcaption>
       </figure>
     </div>

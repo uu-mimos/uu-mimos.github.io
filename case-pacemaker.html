@@ -37,7 +37,7 @@
       <div><dt>0 unsafe paces</dt><dd>in every rhythm that the model allows</dd></div>
     </dl>
       <figure class="shot">
-        <img src="img/pacemaker-model.png" width="2000" height="1338" alt="The pacemaker model in the main window of MIMOS-Tools" />
+        <img src="img/pacemaker-model.png" width="2000" height="1177" alt="The pacemaker model in the main window of MIMOS-Tools" />
         <figcaption>The pacemaker and the heart as one closed loop in MIMOS-Tools</figcaption>
       </figure>
   </div>
@@ -134,6 +134,21 @@
       <p>This holds if every beat is reported within 36 ms, as in our simulations.</p>
       <h3>An update that changes nothing else</h3>
       <p>Later, we add a task that reports once per second how often the pacemaker steps in. It only reads two counters. We simulate the system with and without this task and compare all 1,649,978 writes of the other tasks. Every value and every point in time is the same.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Try it yourself</h2>
+    <div class="run">
+      <p class="prose">The example project <strong>Pacemaker</strong> is part of <a href="download.html#examples">projects.zip</a>. It contains the new design. The first design and the small model for the verifier are in the folder <code>variants</code>. All of them are written in Java, so you do not need a compiler.</p>
+      <ol class="steps">
+        <li>Select File → Open and choose <code>Pacemaker/project.ini</code>.</li>
+        <li>Click the simulation button in the toolbar and double-click <code>ECG</code>, <code>Timer</code>, or <code>Rate</code> to see the plots.</li>
+        <li>To see the unsafe pace, open <code>variants/Pacemaker_first_detector/project.ini</code>. Set <code>FIRST_BEAT</code> in the code of <code>Heart</code> to 744, simulate, and double-click <code>Unsafe</code>.</li>
+        <li>To verify the new design, open <code>variants/Pacemaker_any_rhythm/project.ini</code>. Click <code>SE</code>, turn off <strong>Enable widening</strong>, and click <strong>Check All</strong>. The result appears after a few minutes.</li>
+      </ol>
     </div>
     <p class="tbl-note" style="margin-top:1.6rem">The pacemaker follows the <a href="https://greg4cr.github.io/courses/fall17csce740/Documents/PACEMAKER.pdf">specification that Boston Scientific published for academic use</a>. The model is a research example and not a medical device.</p>
   </div>

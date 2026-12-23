@@ -37,7 +37,7 @@
       <div><dt>125 → 1538 µs</dt><dd>computing time available per task</dd></div>
     </dl>
       <figure class="shot">
-        <img src="img/rosace-model.png" width="2000" height="1397" alt="The ROSACE model in the main window of MIMOS-Tools" />
+        <img src="img/rosace-model.png" width="2000" height="1323" alt="The ROSACE model in the main window of MIMOS-Tools" />
         <figcaption>The flight controller in MIMOS-Tools. Register inputs are yellow, FIFO inputs are blue, and optional FIFO inputs are red.</figcaption>
       </figure>
   </div>
@@ -149,6 +149,7 @@
         <li>Click the simulation button in the toolbar. The tool simulates 1000 seconds of flight in a few seconds.</li>
         <li>Double-click <code>h</code>, <code>Vz</code>, or <code>Va</code> to see the plots below.</li>
       </ol>
+      <p class="note">This project is the direct design. The relaxed design is in the folder <code>variants</code> and is called <code>FlightControl_relaxed</code>. The comments in the code of <code>heightCommand</code> and <code>speedCommand</code> say how to repeat the flight of this case study.</p>
     </div>
     <div class="prose"><h3>What you will see</h3>
       <p>The aircraft climbs from 10,000 to 10,500 m, then to 11,000 m, and comes back down to 10,500 m. The target airspeed stays the same. The controller holds it within 0.3 m/s, even when the aircraft starts or ends a climb.</p></div>

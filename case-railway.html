@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Railway signaling controller — MIMOS-Tools</title>
+<meta name="description" content="A railway signaling controller verified with MIMOS-Tools. Trains never collide, but a stopped train can wait forever." />
+
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="%230A1615"/><rect x="6" y="13" width="13" height="7" fill="%2319C2AC"/><polygon points="21,21 29,21 25,13" fill="%23F5A83C"/></svg>' />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="wordmark" href="index.html"><span class="glyph" aria-hidden="true"></span>MIMOS-Tools</a>
+    <nav aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="download.html">Download</a>
+      <a href="case-studies.html" class="active">Case studies</a>
+    </nav>
+  </div>
+</header>
+
+<div class="case-hero">
+  <div class="wrap">
+    <a class="crumb" href="case-studies.html">← All case studies</a>
+    <p class="eyebrow">Railway</p>
+    <h1>Railway signaling controller</h1>
+    <p class="lede">Two railway tracks share one bridge. A controller sets the signals so that only one train is on the bridge at any time. Does every waiting train get to cross?</p>
+    <dl class="facts">
+      <div><dt>5 tasks</dt><dd>two tracks, two sources of choices, one controller</dd></div>
+      <div><dt>342 states</dt><dd>cover every possible behavior</dd></div>
+      <div><dt>0 collisions</dt><dd>in all four variants</dd></div>
+      <div><dt>60 or 80 ms</dt><dd>longest wait when all trains report and leave</dd></div>
+    </dl>
+      <figure class="shot">
+        <img src="img/railway-model.png" width="2000" height="1397" alt="The railway model in the main window of MIMOS-Tools" />
+        <figcaption>The model in MIMOS-Tools. All tasks communicate through registers.</figcaption>
+      </figure>
+  </div>
+</div>
+
+<section class="part">
+  <div class="wrap">
+    <h2>The system</h2>
+    <div class="prose">
+      <p>Each track is a task that runs every 20 ms. A train that approaches the bridge asks for access. If the signal is green, it enters the bridge. If the signal is red, it stops.</p>
+      <p>The controller runs every 10 ms. It gives the bridge to one track at a time and keeps it reserved until the train reports that it has left.</p>
+      <p>Two more tasks decide when trains arrive and when they leave. The simulator picks these choices at random. The verifier explores all of them.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Three questions for the verifier</h2>
+    <div class="prose">
+      <p>State 2 of a track means that a train has stopped. State 3 means that it is on the bridge. We ask three questions.</p>
+      <ul>
+        <li>Is there never more than one train on the bridge?</li>
+        <li>Can a train on track 1 be stopped at all?</li>
+        <li>Does every stopped train on track 1 enter the bridge at some point?</li>
+      </ul>
+    </div>
+    <pre class="code"><code>A[] !(Track1.state == 3 &amp;&amp; Track2.state == 3)
+E&lt;&gt; Track1.state == 2
+Track1.state == 2 ~~&gt; Track1.state == 3</code></pre>
+    <div class="beside" style="margin-top:1.8rem">
+    <div class="prose">
+      <p>The verifier explores all 342 reachable states. The first two answers are yes. Trains never collide, and a train can be stopped.</p>
+      <p>The third answer is no. A stopped train can wait forever, although every crossing takes only 20 ms.</p>
+      <h3>Why does the train wait?</h3>
+      <p>The orange state in the picture explains it. The bridge is empty. Track 2 still has a green signal, because the train on track 2 has left without a report. The controller waits for this report and keeps the bridge reserved. The train on track 1 waits in vain.</p>
+      <p>In a real system, a broken track circuit can have the same effect.</p>
+    </div>
+      <figure class="shot">
+        <img src="img/railway-verifier.png" width="1116" height="1528" alt="The verifier with two properties that hold and one that does not" loading="lazy" />
+        <figcaption>The verifier in MIMOS-Tools. The panel on the right shows the values in the selected state.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>What it takes to prevent this</h2>
+    <div class="prose">
+      <p>We keep the controller and change how the trains behave. The table shows four variants.</p>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Time on the bridge</th><th class="txt">Report on leaving</th><th>States</th><th>No collision</th><th>Every train crosses</th><th>Longest wait</th></tr></thead>
+        <tbody>
+          <tr><td>20 ms</td><td class="txt">optional</td><td>342</td><td>yes</td><td><strong>no</strong></td><td>no limit</td></tr>
+          <tr><td>20 ms</td><td class="txt">always</td><td>192</td><td>yes</td><td>yes</td><td>60 ms</td></tr>
+          <tr><td>no limit</td><td class="txt">always</td><td>230</td><td>yes</td><td><strong>no</strong></td><td>no limit</td></tr>
+          <tr><td>20 or 40 ms</td><td class="txt">always</td><td>336</td><td>yes</td><td>yes</td><td>80 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose" style="margin-top:1.4rem">
+      <p>The controller prevents collisions in all four variants. It also lets every train cross, but only under two conditions. Every train must leave the bridge at some point, and the controller must learn about it.</p>
+      <p>If both conditions hold, no train waits longer than 60 ms. If a crossing may take 40 ms, the longest wait is 80 ms.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Check it yourself</h2>
+    <div class="run">
+      <p class="prose">The example project <strong>Control_demo</strong> is part of <a href="download.html#examples">projects.zip</a>. It is written in Java, so you do not need a compiler.</p>
+      <ol class="steps">
+        <li>Select File → Open and choose <code>Control_demo/project.ini</code>.</li>
+        <li>Click <code>SE</code> in the toolbar to open the symbolic execution.</li>
+        <li>Click <strong>Check All</strong>. The result appears after a few seconds.</li>
+        <li>Click a state in the graph to see its values.</li>
+      </ol>
+      <p class="note">The project contains three similar properties. The first two hold and the third one does not. You can add the properties from this page with <strong>Add Property</strong>.</p>
+    </div>
+    <div class="shots one narrow">
+      <figure class="shot">
+        <img src="img/railway-window.png" width="1700" height="1471" alt="The symbolic execution window of the example project" loading="lazy" />
+        <figcaption>The result for Control_demo with 342 states</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<nav class="wrap" aria-label="Case studies">
+  <div class="pager">
+    <a href="case-rosace.html"><span>← Previous</span><strong>ROSACE flight controller</strong></a>
+    <a class="next" href="case-pacemaker.html"><span>Next →</span><strong>Cardiac pacemaker</strong></a>
+  </div>
+</nav>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span>© 2026 The MIMOS-Tools authors</span>
+    <span class="right">built on MIMOS</span>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

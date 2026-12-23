@@ -4,10 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Download — MIMOS-Tools</title>
-<meta name="description" content="Download the latest MIMOS-Tools release and run your first example." />
-
-<!-- TODO: quick start commands below are placeholders until the
-     release form (jar / CLI binary / ...) is fixed. -->
+<meta name="description" content="Download MIMOS-Tools for Windows, macOS, and Ubuntu, and set up a C++ compiler." />
 
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="%230A1615"/><rect x="6" y="13" width="13" height="7" fill="%2319C2AC"/><polygon points="21,21 29,21 25,13" fill="%23F5A83C"/></svg>' />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,19 +28,153 @@
   <div class="wrap">
     <p class="eyebrow">Download</p>
     <h1>Get MIMOS-Tools</h1>
-    <p class="lede">Each release is a self-contained zip with the toolchain and worked examples. Free for research, teaching, and evaluation under the PolyForm Noncommercial license.</p>
+    <p class="lede">Packages for Windows, macOS, and Ubuntu. Each one is a zip file that already contains Java. Unzip it and start the program. Free for research, teaching, and evaluation under the PolyForm Noncommercial license.</p>
   </div>
 </div>
 
 <section class="tight" id="get">
   <div class="wrap">
-    <div class="dl-card">
-      <a class="btn btn-primary" data-latest-link href="https://github.com/uu-mimos/mimos-tools/releases/latest">
-        Download zip
-      </a>
-      <span class="dl-meta"> requirements in the release notes</span>
-      <a class="right-link" data-releases-link href="https://github.com/uu-mimos/mimos-tools/releases">All releases →</a>
+    <div class="plats">
+      <div class="plat" data-file="windows">
+        <h2>Windows</h2>
+        <p class="sys">Windows 10 or 11, 64 bit</p>
+        <a class="btn btn-primary" href="https://github.com/uu-mimos/MIMOS-Tools/releases">Download for Windows</a>
+        <p class="file">MIMOS-Tools-Windows.zip</p>
+        <h3>Start</h3>
+        <ol>
+          <li>Right-click the zip file and select <strong>Extract All</strong>.</li>
+          <li>Double-click <code>MIMOS\MIMOS.exe</code>.</li>
+          <li>If Windows shows a warning, click <strong>More info</strong> and then <strong>Run anyway</strong>. The program is not signed.</li>
+          <li>For C++ projects, <a href="#compiler">install GCC</a>.</li>
+        </ol>
+      </div>
+      <div class="plat" data-file="macos">
+        <h2>macOS</h2>
+        <p class="sys">Apple silicon</p>
+        <a class="btn btn-primary" href="https://github.com/uu-mimos/MIMOS-Tools/releases">Download for macOS</a>
+        <p class="file">MIMOS-Tools-macOS.zip</p>
+        <h3>Start</h3>
+        <ol>
+          <li>Unzip the file.</li>
+          <li>Open a terminal in this folder and run <code>xattr -dr com.apple.quarantine MIMOS.app</code> once. The program is not signed, and macOS would block it otherwise.</li>
+          <li>Open <code>MIMOS.app</code>.</li>
+          <li>For C++ projects, <a href="#compiler">install the command line tools</a>.</li>
+        </ol>
+      </div>
+      <div class="plat" data-file="ubuntu">
+        <h2>Ubuntu</h2>
+        <p class="sys">Ubuntu 22.04 or newer, 64 bit</p>
+        <a class="btn btn-primary" href="https://github.com/uu-mimos/MIMOS-Tools/releases">Download for Ubuntu</a>
+        <p class="file">MIMOS-Tools-Ubuntu.zip</p>
+        <h3>Start</h3>
+        <ol>
+          <li>Unzip the file.</li>
+          <li>Run <code>./MIMOS/bin/MIMOS</code>.</li>
+          <li>For C++ projects, <a href="#compiler">install g++</a>.</li>
+        </ol>
+      </div>
     </div>
+    <p class="below">Older versions are in the <a data-releases-link href="https://github.com/uu-mimos/MIMOS-Tools/releases">list of all releases</a>.</p>
+  </div>
+</section>
+
+<section class="tight" id="examples">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Examples</p>
+      <h2>Example projects</h2>
+      <p>The file is the same for all systems. Open the <code>project.ini</code> of a project to start.</p>
+    </div>
+    <div class="dl-card" data-file="projects">
+      <a class="btn btn-primary" href="https://github.com/uu-mimos/MIMOS-Tools/releases">Download examples</a>
+      <span class="dl-meta file">projects.zip</span>
+      <a class="right-link" href="case-studies.html">What they show →</a>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Project</th><th class="txt">Language</th><th class="txt">Compiler</th></tr></thead>
+        <tbody>
+          <tr><td><a href="case-drone.html">drone_design</a></td><td class="txt">C++</td><td class="txt">g++</td></tr>
+          <tr><td><a href="case-rosace.html">FlightControl</a></td><td class="txt">Java</td><td class="txt">not needed</td></tr>
+          <tr><td><a href="case-railway.html">Control_demo</a></td><td class="txt">Java</td><td class="txt">not needed</td></tr>
+          <tr><td><a href="case-camera.html">Object-Detection</a></td><td class="txt">C++</td><td class="txt">g++ and <a href="case-camera.html#try">Darknet</a>, on Ubuntu</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="tight" id="compiler">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">C++ compiler</p>
+      <h2>Do I need GCC?</h2>
+      <p>Only if your project contains C++ code. Java code works without any compiler. MIMOS-Tools finds a compiler if its folder is in the environment variable <code>PATH</code>.</p>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>What you want to do</th><th class="txt">Java code</th><th class="txt">C++ code</th></tr></thead>
+        <tbody>
+          <tr><td>Edit models, static analysis, scheduling</td><td class="txt">nothing</td><td class="txt">nothing</td></tr>
+          <tr><td>Simulation</td><td class="txt">nothing</td><td class="txt"><code>g++</code></td></tr>
+          <tr><td>Symbolic execution</td><td class="txt">nothing</td><td class="txt"><code>clang++</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:1.6rem">
+      <details class="os" id="gcc-windows" open>
+        <summary>Windows</summary>
+        <div>
+          <h3>Install GCC for simulation</h3>
+          <ol class="steps">
+            <li>Download the installer from <a href="https://www.msys2.org">msys2.org</a> and run it. Keep the default folder <code>C:\msys64</code>.</li>
+            <li>A terminal with the name UCRT64 opens at the end. Enter this command and confirm with Enter.
+              <pre class="code"><code>pacman -S mingw-w64-ucrt-x86_64-gcc</code></pre></li>
+            <li>Add the compiler to <code>PATH</code>.
+              <ol>
+                <li>Press the Windows key, type <strong>environment variables</strong>, and open <strong>Edit environment variables for your account</strong>.</li>
+                <li>Select <strong>Path</strong> in the upper list and click <strong>Edit</strong>.</li>
+                <li>Click <strong>New</strong> and enter <code>C:\msys64\ucrt64\bin</code>.</li>
+                <li>Click <strong>OK</strong> in every window.</li>
+              </ol></li>
+            <li>Open a new Command Prompt and check that you see a version number.
+              <pre class="code"><code>g++ --version</code></pre></li>
+            <li>Start MIMOS-Tools again, because it reads <code>PATH</code> only when it starts.</li>
+          </ol>
+          <h3>Install Clang for symbolic execution</h3>
+          <ol class="steps">
+            <li>Run this command in a Command Prompt.
+              <pre class="code"><code>winget install LLVM.LLVM</code></pre></li>
+            <li>Add <code>C:\Program Files\LLVM\bin</code> to <code>PATH</code> in the same way as above.</li>
+            <li>This compiler uses the C++ library of Visual Studio. If you do not have Visual Studio, install the <a href="https://visualstudio.microsoft.com/downloads/">Build Tools for Visual Studio</a> with <strong>Desktop development with C++</strong>.</li>
+          </ol>
+        </div>
+      </details>
+      <details class="os" id="gcc-macos">
+        <summary>macOS</summary>
+        <div>
+          <ol class="steps">
+            <li>Run this command in a terminal. It installs both <code>g++</code> and <code>clang++</code>.
+              <pre class="code"><code>xcode-select --install</code></pre></li>
+            <li>Start MIMOS-Tools again.</li>
+          </ol>
+          <p class="note">A program that is started from the Finder does not see the compilers from Homebrew. To use them, start <code>MIMOS.app/Contents/MacOS/MIMOS</code> from a terminal.</p>
+        </div>
+      </details>
+      <details class="os" id="gcc-ubuntu">
+        <summary>Ubuntu</summary>
+        <div>
+          <ol class="steps">
+            <li>Run these commands in a terminal.
+              <pre class="code"><code>sudo apt update
+sudo apt install g++ clang</code></pre></li>
+            <li>Start MIMOS-Tools again.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+    <p class="below">The user manual contains the same steps and a list of common problems.</p>
   </div>
 </section>
 
@@ -51,13 +182,13 @@
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow">Documentation</p>
-      <h2>Software manual</h2>
+      <h2>User manual</h2>
     </div>
     <div class="dl-card">
       <a class="btn btn-primary" href="resources/Software_manual.pdf" download>
         Download manual
       </a>
-      <span class="dl-meta">PDF — installation, modeling, and tool reference</span>
+      <span class="dl-meta">PDF with installation, modeling, verification, scheduling, and code generation</span>
     </div>
   </div>
 </section>

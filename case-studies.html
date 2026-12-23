@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Case studies — MIMOS-Tools</title>
-<meta name="description" content="MIMOS-Tools exercised on avionics, railway, and automotive control systems." />
+<meta name="description" content="MIMOS-Tools exercised on avionics, railway, medical, and automotive control systems." />
 
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="%230A1615"/><rect x="6" y="13" width="13" height="7" fill="%2319C2AC"/><polygon points="21,21 29,21 25,13" fill="%23F5A83C"/></svg>' />
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,28 +28,58 @@
   <div class="wrap">
     <p class="eyebrow">Case studies</p>
     <h1>Exercised on real control systems</h1>
-    <p class="lede">Three systems from three domains, each taken through the full MIMOS-Tools flow — modeled, simulated, verified, scheduled — and bundled as runnable examples in every release.</p>
+    <p class="lede">Four systems from four domains and one small example to start with. Each page shows the model, the question we asked, and what the toolchain found.</p>
   </div>
 </div>
 
 <section class="tight">
   <div class="wrap">
-    <div class="cases">
-      <div class="case">
-        <span class="tag">Avionics</span>
-        <h3>ROSACE flight controller</h3>
-        <p>A 13-task, four-rate longitudinal flight controller from industrial avionics. </p>
-      </div>
-      <div class="case">
-        <span class="tag">Railway</span>
-        <h3>Train crossing controller</h3>
-        <p>A classic infinite-state formal-verification benchmark. Exhaustive state-space exploration reduces it to a 158-state automaton and turns up a real liveness bug: a stopped train that can wait forever for a green signal.</p>
-      </div>
-      <div class="case">
-        <span class="tag">Automotive</span>
-        <h3>Autonomous-driving perception pipeline</h3>
-        <p>A six-task object-detection pipeline with a dual-path structure — a high-priority region-of-interest path feeding control, and a lower-rate full-scene path for context.</p>
-      </div>
+    <div class="case-grid">
+      <a class="case-card" href="case-rosace.html">
+        <div class="thumb"><img src="img/flight-va.png" alt="Plot of the airspeed during a simulated flight" style="--at:50% 0" loading="lazy" /></div>
+        <div class="txt">
+          <span class="tag">Avionics</span>
+          <h2>ROSACE flight controller</h2>
+          <p>Thirteen tasks keep an aircraft at its target altitude and airspeed. Most of them have only 1 or 2 ms to compute. We give them their full period instead and check that the aircraft still flies the same way.</p>
+          <span class="more">Open the case study →</span>
+        </div>
+      </a>
+      <a class="case-card" href="case-railway.html">
+        <div class="thumb"><img src="img/railway-window.png" alt="State graph of the railway controller in the verifier" style="--at:0 0" loading="lazy" /></div>
+        <div class="txt">
+          <span class="tag">Railway</span>
+          <h2>Railway signaling controller</h2>
+          <p>Two tracks share one bridge. The verifier explores every pattern of arrivals. Trains never collide, but a stopped train can wait forever. The page shows why, and what it takes to prevent this.</p>
+          <span class="more">Open the case study →</span>
+        </div>
+      </a>
+      <a class="case-card" href="case-pacemaker.html">
+        <div class="thumb"><img src="img/pacemaker-thumb.png" alt="Electrocardiogram with an unsafe pace in the first design and without it in the new design" style="--at:50% 0" loading="lazy" /></div>
+        <div class="txt">
+          <span class="tag">Medical</span>
+          <h2>Cardiac pacemaker</h2>
+          <p>Ten minutes of simulation show nothing wrong. The verifier still finds a pace that reaches the heart at a dangerous moment. A faster detector removes the problem.</p>
+          <span class="more">Open the case study →</span>
+        </div>
+      </a>
+      <a class="case-card" href="case-camera.html">
+        <div class="thumb"><img src="img/objects-window.jpg" alt="Street scene with boxes around detected cars and a pedestrian" style="--at:50% 30%" loading="lazy" /></div>
+        <div class="txt">
+          <span class="tag">Automotive</span>
+          <h2>Autonomous-driving perception pipeline</h2>
+          <p>The camera is faster than the detector. All deadlines are met, and the car still reacts to an image that is 45 seconds old. We compare three ways to choose the images.</p>
+          <span class="more">Open the case study →</span>
+        </div>
+      </a>
+      <a class="case-card wide" href="case-drone.html">
+        <div class="thumb"><img src="img/drone-height.png" alt="Plot of the altitude of the drone and its target" style="--at:0 0" loading="lazy" /></div>
+        <div class="txt">
+          <span class="tag">Aerial vehicles</span>
+          <h2>Drone altitude controller</h2>
+          <p>The smallest example, with only four tasks. It walks through every stage of the toolchain, from the model to the generated code. The user manual uses it too.</p>
+          <span class="more">Start here if you are new →</span>
+        </div>
+      </a>
     </div>
   </div>
 </section>

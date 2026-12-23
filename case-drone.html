@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Drone altitude controller — MIMOS-Tools</title>
+<meta name="description" content="A drone with four tasks, from the model to the generated code. The first example to try with MIMOS-Tools." />
+
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="%230A1615"/><rect x="6" y="13" width="13" height="7" fill="%2319C2AC"/><polygon points="21,21 29,21 25,13" fill="%23F5A83C"/></svg>' />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="wordmark" href="index.html"><span class="glyph" aria-hidden="true"></span>MIMOS-Tools</a>
+    <nav aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="download.html">Download</a>
+      <a href="case-studies.html" class="active">Case studies</a>
+    </nav>
+  </div>
+</header>
+
+<div class="case-hero">
+  <div class="wrap">
+    <a class="crumb" href="case-studies.html">← All case studies</a>
+    <p class="eyebrow">Aerial vehicles</p>
+    <h1>Drone altitude controller</h1>
+    <p class="lede">Four tasks keep a drone at a given altitude. The example is small enough to understand in a few minutes and still uses every stage of the toolchain.</p>
+    <dl class="facts">
+      <div><dt>4 tasks</dt><dd>with periods from 10 to 7500 ms</dd></div>
+      <div><dt>40 seconds</dt><dd>of simulated flight</dd></div>
+      <div><dt>13 predicates</dt><dd>monitored during the flight</dd></div>
+      <div><dt>4 cores</dt><dd>for the schedule</dd></div>
+    </dl>
+      <figure class="shot">
+        <img src="img/drone-model.png" width="2000" height="1233" alt="The drone model and the properties of one node" />
+        <figcaption>The model in MIMOS-Tools. The panel on the right shows the properties of <code>PIDController</code>.</figcaption>
+      </figure>
+  </div>
+</div>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Modelling</h2>
+    <div class="prose">
+      <ul>
+        <li><code>RadioControl</code> sends a new target altitude every 7.5 seconds.</li>
+        <li><code>Sensor</code> measures the altitude every 10 ms.</li>
+        <li><code>PIDController</code> averages four measurements and computes the thrust every 40 ms.</li>
+        <li><code>Aerodynamics</code> is a model of the drone and computes how it moves.</li>
+      </ul>
+      <p>The user draws the network and writes one function for each task. The function can be written by hand in C++ or Java. It can also be generated from a description in plain English.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Static analysis</h2>
+    <div class="prose">
+      <p>One click on <code>T</code> checks the structure of the model. The pictures show three versions of the drone. In the first one, three tasks wait for each other and stop forever. In the second one, the sensor writes faster than the controller reads. The third one has neither problem.</p>
+    </div>
+    <div class="shots three">
+      <figure class="shot">
+        <img src="img/drone-deadlock.png" width="968" height="752" alt="The analysis reports a deadlock" loading="lazy" />
+        <figcaption>Deadlock</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/drone-overflow.png" width="968" height="752" alt="The analysis reports a channel overflow" loading="lazy" />
+        <figcaption>Channel overflow</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/drone-free.png" width="968" height="752" alt="The analysis reports no problem" loading="lazy" />
+        <figcaption>No problems found</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Simulation</h2>
+    <div class="prose">
+      <p>The target altitude goes from 2 to 4, to 6, and back to 4 and 2 meters. The drone follows it. The simulation gives the same result every time.</p>
+      <p>Predicates describe what should hold during the flight. <code>SafeEnvelope</code> describes the safe range of the drone and holds all the time.</p>
+    </div>
+    <div class="shots two">
+      <figure class="shot">
+        <img src="img/drone-height.png" width="1720" height="1274" alt="Altitude of the drone and its target" loading="lazy" />
+        <figcaption>Target altitude in blue and altitude of the drone in orange, in meters</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/drone-predicates.png" width="1720" height="1274" alt="Predicate monitor with 13 predicates" loading="lazy" />
+        <figcaption>The predicate monitor shows when each predicate holds</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Verification</h2>
+    <div class="beside">
+    <div class="prose">
+      <p>The tool can summarize the flight as a finite automaton. Each state is one combination of the 13 predicates. An arrow shows that the flight went from one combination to another.</p>
+      <p>The states in which a selected predicate holds are red. Here, the thrust is low in these states.</p>
+      <p>The verifier goes one step further and explores all possible executions. The <a href="case-railway.html">railway controller</a> and the <a href="case-pacemaker.html">pacemaker</a> show how.</p>
+    </div>
+      <figure class="shot">
+        <img src="img/drone-automaton.png" width="1732" height="1276" alt="Finite automaton of the drone" loading="lazy" />
+        <figcaption>The automaton of the drone</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Analysis</h2>
+    <div class="beside">
+    <div class="prose">
+      <p>For the schedule, a task can consist of several subtasks that run in parallel. The picture shows the subtasks of <code>Aerodynamics</code>. <code>C</code> is the worst-case execution time of a subtask.</p>
+      <p>The tool simulates the schedule on four cores and shows it as a chart. It also computes upper bounds on the response times and checks them against the deadlines.</p>
+    </div>
+      <figure class="shot">
+        <img src="img/drone-dag.png" width="904" height="849" alt="The six subtasks of Aerodynamics" loading="lazy" />
+        <figcaption>The subtasks of <code>Aerodynamics</code></figcaption>
+      </figure>
+    </div>
+    <div class="shots one">
+      <figure class="shot">
+        <img src="img/drone-schedule.png" width="2000" height="1113" alt="Schedule of the drone on four cores" loading="lazy" />
+        <figcaption>The schedule under global rate-monotonic scheduling. Each color belongs to one task, and the numbers on the axis are milliseconds. Red blocks show when a subtask holds a lock. The two subtasks that share this lock run one after the other.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Synthesis</h2>
+    <div class="prose">
+      <p>The last step generates a C++ program for real-time Linux. It contains the functions of the user, the communication between the tasks, and the priorities from the schedule. The code below is a part of it. The controller reads its inputs at its release and writes its output at its deadline, in the same way as in the model.</p>
+    </div>
+    <pre class="code"><code>// Read inputs at the release instant
+void readTaskPIDController(long long ts) {
+  pIDController.set_in_cSP(*RadioControlPIDControllerin_cSP.pop(ts));
+  SensorPIDControllerin_cAlt.tryPop([&amp;](double *msg) {
+      pIDController.set_in_cAlt(msg); });
+}
+// Write outputs at the deadline instant
+void writeTaskPIDController(long long ts) {
+  sendData(&amp;PIDControllerAerodynamicsin_cU, pIDController.get_out_cU(), ts);
+}</code></pre>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Run it yourself</h2>
+    <div class="run">
+      <p class="prose">The example project <strong>drone_design</strong> is part of <a href="download.html#examples">projects.zip</a>. It is written in C++ and needs <a href="download.html#compiler">g++</a>.</p>
+      <ol class="steps">
+        <li>Select File → Open and choose <code>drone_design/project.ini</code>.</li>
+        <li>Click <code>T</code> in the toolbar for the static analysis.</li>
+        <li>Click the simulation button and double-click <code>Height</code> to see the plot.</li>
+        <li>Click <code>M</code> for the predicates and <code>A</code> for the automaton.</li>
+      </ol>
+      <p class="note">The <a href="resources/Software_manual.pdf">user manual</a> explains every step with this example. The drone is a simplified form of the model by <a href="https://doi.org/10.3389/fnbot.2020.00016">Levy (2020)</a>.</p>
+    </div>
+  </div>
+</section>
+
+<nav class="wrap" aria-label="Case studies">
+  <div class="pager">
+    <a href="case-camera.html"><span>← Previous</span><strong>Autonomous-driving perception pipeline</strong></a>
+  </div>
+</nav>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span>© 2026 The MIMOS-Tools authors</span>
+    <span class="right">built on MIMOS</span>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

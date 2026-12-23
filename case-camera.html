@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Autonomous-driving perception pipeline — MIMOS-Tools</title>
+<meta name="description" content="Which camera images should a slow detector look at? Three designs of a perception pipeline compared with MIMOS-Tools." />
+
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="%230A1615"/><rect x="6" y="13" width="13" height="7" fill="%2319C2AC"/><polygon points="21,21 29,21 25,13" fill="%23F5A83C"/></svg>' />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="wordmark" href="index.html"><span class="glyph" aria-hidden="true"></span>MIMOS-Tools</a>
+    <nav aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="download.html">Download</a>
+      <a href="case-studies.html" class="active">Case studies</a>
+    </nav>
+  </div>
+</header>
+
+<div class="case-hero">
+  <div class="wrap">
+    <a class="crumb" href="case-studies.html">← All case studies</a>
+    <p class="eyebrow">Automotive</p>
+    <h1>Autonomous-driving perception pipeline</h1>
+    <p class="lede">A car must slow down when its camera sees a pedestrian. The camera delivers images faster than the detector can process them. Which images should the detector look at?</p>
+    <dl class="facts">
+      <div><dt>6 tasks</dt><dd>on two processor cores</dd></div>
+      <div><dt>312 images</dt><dd>of real traffic from the KITTI data set</dd></div>
+      <div><dt>45 s → 0.8 s</dt><dd>age of the image behind a speed command</dd></div>
+      <div><dt>up to 14 of 16</dt><dd>sightings of a person are noticed</dd></div>
+    </dl>
+      <figure class="shot">
+        <img src="img/camera-model.png" width="2000" height="1316" alt="The perception pipeline in the main window of MIMOS-Tools" />
+        <figcaption>The final pipeline with two detectors in MIMOS-Tools</figcaption>
+      </figure>
+  </div>
+</div>
+
+<section class="part">
+  <div class="wrap">
+    <h2>The system</h2>
+    <div class="prose">
+      <p>The camera takes an image every 50 ms, and a second task prepares it. A neural network needs 90 ms to find cars and people in one image. Two cores cannot do this for every image. The detector therefore runs every 200 ms.</p>
+      <p><code>SpeedControl</code> turns the detections into a target speed. A car in view sets the target to 30 km/h. A person sets it to zero.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>All deadlines are met, and the result is still wrong</h2>
+    <div class="prose">
+      <p>In the first design, a FIFO between preprocessing and detector keeps every image. Two cores are fast enough for all tasks to meet their deadlines.</p>
+      <p>The static analysis reports a problem anyway. The queue in front of the detector grows without bound, because four images arrive for every image that leaves. We simulate one minute to see what this means. The car then reacts to an image that is <strong>45.2 seconds old</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Take the latest image</h2>
+    <div class="prose">
+      <p>We replace the FIFO by a register. The detector now always reads the latest image, and a speed command is based on an image that is 700 ms old.</p>
+      <p>This has a price. The detector skips three of four images. If the network could look at every image of our recording, it would see a person on 16 separate occasions. Five of these sightings last for only one image. Depending on when the detector starts, this design notices 6 to 12 of the 16.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Add a second detector</h2>
+    <div class="prose">
+      <p>We add a second detector that reads the image from 100 ms earlier. <code>Merge</code> then passes on the more critical of the two results. All tasks still meet their deadlines on the same two cores.</p>
+      <p>The pictures show what each detector sees at the same moment. Both see two cars. Only the second one looks at the image with the pedestrian.</p>
+    </div>
+    <div class="shots two">
+      <figure class="shot">
+        <img src="img/camera-first-detector.jpg" width="1276" height="421" alt="Street scene with two detected cars" loading="lazy" />
+        <figcaption>First detector with image 43</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/camera-second-detector.jpg" width="1276" height="421" alt="Street scene with two detected cars and a detected pedestrian" loading="lazy" />
+        <figcaption>Second detector with image 41</figcaption>
+      </figure>
+    </div>
+    <div class="beside" style="margin-top:2.4rem">
+    <div class="prose">
+      <h3 style="margin-top:0">The decision changes</h3>
+      <p>At 2.65 s, both designs ask for 6 km/h. At 2.85 s, the design with one detector speeds up to 12 km/h. The design with two detectors slows down to 1 km/h.</p>
+      <h3>The old tasks stay as they are</h3>
+      <p>The new detector has its own points in time for reading and writing. It does not move those of the other tasks. We compare the simulations before and after the update. All 754 writes of the camera, the preprocessing, and the first detector have the same values at the same times. Only the tasks behind the new detector have to be checked again.</p>
+    </div>
+      <figure class="shot">
+        <img src="img/camera-speed.png" width="996" height="800" alt="Speed commands of both designs" loading="lazy" />
+        <figcaption>Speed commands in km/h with one detector in blue and with two detectors in orange. Time is in ms.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Result</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th></th><th>FIFO</th><th>Register</th><th>Two detectors</th></tr></thead>
+        <tbody>
+          <tr><td>Images processed</td><td>all</td><td>1 in 4</td><td>1 in 2</td></tr>
+          <tr><td>Age of the image</td><td>no limit</td><td>700 ms</td><td>700 and 800 ms</td></tr>
+          <tr><td>Sightings noticed</td><td>16 of 16, but too late</td><td>6 to 12 of 16</td><td>13 to 14 of 16</td></tr>
+          <tr><td>Load on two cores</td><td>1.18</td><td>1.18</td><td>1.63</td></tr>
+          <tr><td>All deadlines met</td><td>yes</td><td>yes</td><td>yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tbl-note">The images are from the <a href="https://doi.org/10.1177/0278364913491297">KITTI data set by Geiger et al. (2013)</a>, published under <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>. The boxes show the detections of the network, which is <a href="https://doi.org/10.48550/arXiv.1804.02767">YOLOv3-tiny</a>.</p>
+  </div>
+</section>
+
+<section class="part" id="try">
+  <div class="wrap">
+    <h2>Try object detection yourself</h2>
+    <div class="run">
+      <p class="prose">The example project <strong>Object-Detection</strong> is part of <a href="download.html#examples">projects.zip</a>. It runs the neural network inside the simulation. It needs Ubuntu, <a href="download.html#compiler">g++</a>, and the library Darknet.</p>
+      <ol class="steps">
+        <li>Build Darknet from its source code.
+          <pre class="code"><code>git clone https://github.com/pjreddie/darknet.git
+cd darknet
+make</code></pre></li>
+        <li>In MIMOS-Tools, select File → Open and choose <code>Object-Detection/project.ini</code>.</li>
+        <li>Right-click the project name and select <strong>Libraries Settings</strong>. Set the path of <code>darknet</code> to the folder that you have just built.</li>
+        <li>Double-click <code>Camera</code> and open its code. Set <code>folderPath</code> to the folder <code>code/imgs</code> of the project on your computer.</li>
+        <li>Open the code of <code>Roi_Network</code> in the same way. Set <code>outputFolderPath</code> to the folder <code>code/res-imgs</code> and <code>cfgFilesPath</code> to the folder <code>code/object_detector/</code>. The slash at the end is important.</li>
+        <li>Click the button for the interactive simulation and double-click <code>Display_1</code>.</li>
+      </ol>
+      <p class="note">This example has its own structure. One path looks at the region in front of the car. The other one looks at the whole image at half the rate.</p>
+    </div>
+    <div class="shots two">
+      <figure class="shot">
+        <img src="img/objects-model.png" width="1154" height="539" alt="Network of the example project Object-Detection" loading="lazy" />
+        <figcaption>The network of Object-Detection</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/objects-window.jpg" width="1000" height="415" alt="Display window with boxes around cars, a pedestrian, and a bicycle" loading="lazy" />
+        <figcaption>The display node shows the detected objects</figcaption>
+      </figure>
+    </div>
+    <div class="shots one">
+      <figure class="shot">
+        <img src="img/objects-predicates.png" width="1000" height="415" alt="Predicate monitor for the engine controller" loading="lazy" />
+        <figcaption>Four predicates over 200 images. <code>EmergencyStop</code> holds when the car has to stop, and <code>SpeedSafe</code> holds all the time.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<nav class="wrap" aria-label="Case studies">
+  <div class="pager">
+    <a href="case-pacemaker.html"><span>← Previous</span><strong>Cardiac pacemaker</strong></a>
+    <a class="next" href="case-drone.html"><span>Next →</span><strong>Drone altitude controller</strong></a>
+  </div>
+</nav>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span>© 2026 The MIMOS-Tools authors</span>
+    <span class="right">built on MIMOS</span>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

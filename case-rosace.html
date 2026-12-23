@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ROSACE flight controller — MIMOS-Tools</title>
+<meta name="description" content="How much timing slack does a flight controller have? The ROSACE benchmark modeled, analyzed, and simulated with MIMOS-Tools." />
+
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="%230A1615"/><rect x="6" y="13" width="13" height="7" fill="%2319C2AC"/><polygon points="21,21 29,21 25,13" fill="%23F5A83C"/></svg>' />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="wordmark" href="index.html"><span class="glyph" aria-hidden="true"></span>MIMOS-Tools</a>
+    <nav aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="download.html">Download</a>
+      <a href="case-studies.html" class="active">Case studies</a>
+    </nav>
+  </div>
+</header>
+
+<div class="case-hero">
+  <div class="wrap">
+    <a class="crumb" href="case-studies.html">← All case studies</a>
+    <p class="eyebrow">Avionics</p>
+    <h1>ROSACE flight controller</h1>
+    <p class="lede">A controller keeps an aircraft at its target altitude and airspeed. The original design gives most of its tasks only 1 or 2 ms to compute. How much of this tight timing does the aircraft really need?</p>
+    <dl class="facts">
+      <div><dt>13 tasks</dt><dd>with periods from 5 to 1000 ms</dd></div>
+      <div><dt>8 of 8</dt><dd>flight requirements met by both designs</dd></div>
+      <div><dt>5 → 55 ms</dt><dd>longest delay from sensor to elevator</dd></div>
+      <div><dt>125 → 1538 µs</dt><dd>computing time available per task</dd></div>
+    </dl>
+      <figure class="shot">
+        <img src="img/rosace-model.png" width="2000" height="1397" alt="The ROSACE model in the main window of MIMOS-Tools" />
+        <figcaption>The flight controller in MIMOS-Tools. Register inputs are yellow, FIFO inputs are blue, and optional FIFO inputs are red.</figcaption>
+      </figure>
+  </div>
+</div>
+
+<section class="part">
+  <div class="wrap">
+    <h2>The system</h2>
+    <div class="prose">
+      <p>ROSACE is a benchmark for flight control software. We model it as a network of 13 periodic tasks.</p>
+      <ul>
+        <li>Three tasks model the aircraft, its elevator, and its engine. They run every 5 ms.</li>
+        <li>Five filters process the measurements every 10 ms.</li>
+        <li>Three controllers for altitude, vertical speed, and airspeed run every 20 ms.</li>
+        <li>Two tasks send the target altitude and the target airspeed.</li>
+      </ul>
+      <p>The tasks run at different rates, so the choice of channels matters. A filter only needs the latest measurement and reads it from a register. An actuator must keep working between two commands. It reads a new command if there is one and otherwise keeps the old one.</p>
+      <p>The static analysis confirms these choices. With ordinary FIFOs at the actuators, the aircraft model would run at only one in four releases. With FIFOs in front of the filters, five queues would grow without bound. With the channels shown above, every task runs at every release and every FIFO needs room for only one value.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Two timing designs</h2>
+    <div class="beside">
+    <div class="prose">
+      <p>We compare two designs with the same tasks and the same code. The <strong>direct</strong> design follows the original timing. Its filters and controllers must finish within 1 or 2 ms.</p>
+      <p>The <strong>relaxed</strong> design gives each filter its full period of 10 ms and each controller its full period of 20 ms.</p>
+      <p>More time for each task means that data takes longer to travel through the system. The latency analysis traces how old the aircraft data can be when it reaches the elevator.</p>
+      <p>With the relaxed design, the elevator reads data that is up to 54 ms old and writes its command 1 ms later. The longest delay grows from 5 to 55 ms.</p>
+    </div>
+      <figure class="shot">
+        <img src="img/rosace-latency.png" width="1400" height="695" alt="Latency analysis with a maximum delay of 54 ms from AircraftDynamics to Elevator" loading="lazy" />
+        <figcaption>Latency analysis of the relaxed design. All times are in ms.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>The flight</h2>
+    <div class="prose">
+      <p>Does the longer delay disturb the flight? We simulate both designs for 600 seconds. The aircraft starts at 10,000 m and climbs to 11,000 m. After 100 seconds, the target airspeed rises by 5 m/s.</p>
+    </div>
+    <div class="shots two">
+      <figure class="shot">
+        <img src="img/rosace-vertical-speed.png" width="996" height="800" alt="Vertical speed during the first 160 seconds" loading="lazy" />
+        <figcaption>Vertical speed in m/s. A negative value means that the aircraft climbs.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/rosace-airspeed.png" width="996" height="800" alt="Airspeed during the first 160 seconds" loading="lazy" />
+        <figcaption>Airspeed in m/s. The new target arrives at 100 s.</figcaption>
+      </figure>
+    </div>
+    <div style="margin-top:2.6rem"></div>
+    <div class="beside">
+    <div class="prose">
+      <h3 style="margin-top:0">Both designs in one plot</h3>
+      <p>The two flights are almost the same. Over the whole flight, the altitude differs by less than 4 cm and both speeds differ by less than 0.01 m/s.</p>
+      <p>The lines only separate when we zoom in. The picture shows five seconds of the climb.</p>
+    </div>
+      <figure class="shot">
+        <img src="img/rosace-both.png" width="996" height="800" alt="Vertical speed of both designs in one plot" loading="lazy" />
+        <figcaption>Vertical speed of the direct design in blue and of the relaxed design in orange, between 9 and 14 s</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Result</h2>
+    <div class="prose">
+      <p>Both designs meet all eight requirements of the benchmark. The relaxed design is much easier to run. If all filters and controllers share one processor core, each of them may now take 1538 µs instead of 125 µs.</p>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th></th><th>Limit</th><th>Simulink</th><th>Direct</th><th>Relaxed</th></tr></thead>
+        <tbody>
+          <tr><th colspan="5">Vertical speed</th></tr>
+          <tr><td>Rise time (s)</td><td>6</td><td>5.09</td><td>5.11</td><td>5.07</td></tr>
+          <tr><td>Settling time (s)</td><td>10</td><td>8.22</td><td>8.24</td><td>8.21</td></tr>
+          <tr><td>Overshoot (%)</td><td>10</td><td>4.72</td><td>4.85</td><td>4.93</td></tr>
+          <tr><td>Final error (%)</td><td>5</td><td>0.83</td><td>0.85</td><td>0.85</td></tr>
+          <tr><th colspan="5">Airspeed</th></tr>
+          <tr><td>Rise time (s)</td><td>12</td><td>11.6</td><td>11.59</td><td>11.52</td></tr>
+          <tr><td>Settling time (s)</td><td>20</td><td>17.22</td><td>17.17</td><td>17.12</td></tr>
+          <tr><td>Overshoot (%)</td><td>10</td><td>3.65</td><td>3.78</td><td>3.79</td></tr>
+          <tr><td>Final error (%)</td><td>5</td><td>0.11</td><td>0.10</td><td>0.09</td></tr>
+          <tr><th colspan="5">Timing</th></tr>
+          <tr><td>Longest delay (ms)</td><td>–</td><td>–</td><td>5</td><td>55</td></tr>
+          <tr><td>Computing time per task (µs)</td><td>–</td><td>–</td><td>125</td><td>1538</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tbl-note">The limits and the Simulink results come from the benchmark by <a href="https://doi.org/10.1109/RTAS.2014.6926012">Pagetti et al. (2014)</a>.</p>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <h2>Fly it yourself</h2>
+    <div class="run">
+      <p class="prose">The example project <strong>FlightControl</strong> is part of <a href="download.html#examples">projects.zip</a>. It is written in Java, so you do not need a compiler.</p>
+      <ol class="steps">
+        <li>Select File → Open and choose <code>FlightControl/project.ini</code>.</li>
+        <li>Click the simulation button in the toolbar. The tool simulates 1000 seconds of flight in a few seconds.</li>
+        <li>Double-click <code>h</code>, <code>Vz</code>, or <code>Va</code> to see the plots below.</li>
+      </ol>
+    </div>
+    <div class="prose"><h3>What you will see</h3>
+      <p>The aircraft climbs from 10,000 to 10,500 m, then to 11,000 m, and comes back down to 10,500 m. The target airspeed stays the same. The controller holds it within 0.3 m/s, even when the aircraft starts or ends a climb.</p></div>
+    <div class="shots two">
+      <figure class="shot span">
+        <img src="img/flight-h.png" width="1000" height="637" alt="Altitude during the flight" loading="lazy" />
+        <figcaption>Altitude <code>h</code> in m</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/flight-vz.png" width="1000" height="637" alt="Vertical speed during the flight" loading="lazy" />
+        <figcaption>Vertical speed <code>Vz</code> in m/s</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/flight-va.png" width="1000" height="637" alt="Airspeed during the flight" loading="lazy" />
+        <figcaption>Airspeed <code>Va</code> in m/s</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<nav class="wrap" aria-label="Case studies">
+  <div class="pager">
+    <a class="next" href="case-railway.html"><span>Next →</span><strong>Railway signaling controller</strong></a>
+  </div>
+</nav>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span>© 2026 The MIMOS-Tools authors</span>
+    <span class="right">built on MIMOS</span>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
